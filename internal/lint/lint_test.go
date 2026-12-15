@@ -41,6 +41,8 @@ func TestBadExample(t *testing.T) {
 		"content.result-summary", "style.tense-abstract", "bib.author-format",
 		"bib.title-case", "bib.proc-prefix", "bib.duplicate", "bib.arxiv-only",
 		"bib.pages-format", "bib.missing-fields", "cite.count",
+		"abstract.one-idea", "abstract.verb-list", "style.subject-predicate", "wording.juugen",
+		"wording.wo-okonau", "content.background-repeat", "notation.term-first-use", "title.length",
 	}
 	for _, w := range want {
 		if got[w] == 0 {
@@ -125,6 +127,30 @@ func TestSnippets(t *testing.T) {
 		fs := Run(d, d.Cfg, RunOptions{Only: []string{c.rule}})
 		if (len(fs) > 0) != c.want {
 			t.Errorf("%q: %s の結果 %v（期待 %v） %v", c.body, c.rule, len(fs) > 0, c.want, fs)
+		}
+	}
+}
+
+func TestExtraRules(t *testing.T) {
+	cases := map[string][]string{
+		"testdata/extra1/main.tex": {
+			"title.length", "abstract.one-idea", "abstract.verb-list", "content.intro-contribution",
+			"style.subject-predicate", "wording.juugen", "wording.wo-okonau", "content.background-repeat",
+			"notation.term-first-use", "float.scale-small", "float.axis-label", "float.color-only",
+			"table.width", "structure.stage-parallel", "bibitem.venue-italic",
+		},
+		"testdata/extra2/main.tex": {
+			"content.intro-problem-run", "paragraph.duplicate", "structure.sibling-balance",
+			"bib.minor-venue", "bib.newer-version",
+		},
+	}
+	for path, want := range cases {
+		fs, _ := runFile(t, path)
+		got := ids(fs)
+		for _, w := range want {
+			if got[w] == 0 {
+				t.Errorf("%s: %s が出ていない", path, w)
+			}
 		}
 	}
 }

@@ -48,15 +48,15 @@ thesis-lint main.tex
 出力の例:
 
 ```
-examples/bad/main.tex:12:20: エラー 「。」ではなく「．」を使う [punct.ja-touten-kuten]
+examples/bad/main.tex:13:20: エラー 「。」ではなく「．」を使う [punct.ja-touten-kuten]
     > 本研究ではHMDを用いた手法を提案する。
     → ．
-examples/bad/main.tex:26:10: エラー 「出来る」はひらがなで「できる」 [wording.hiragana]
-examples/bad/main.tex:28:34: エラー ら抜き言葉「見れる」 [wording.ranuki]
+examples/bad/main.tex:32:10: エラー 「出来る」はひらがなで「できる」 [wording.hiragana]
+examples/bad/main.tex:34:34: エラー ら抜き言葉「見れる」 [wording.ranuki]
 
-多い指摘: charset.fullwidth-paren 4, punct.ja-touten-kuten 3, wording.hiragana 3, ...
-本文: 5章 5段落 20文 約374字（推定 0.9ページ），図 1，表 1，引用 1件
-エラー 21件，警告 40件，参考 27件
+多い指摘: charset.fullwidth-paren 4, structure.leaf-one-paragraph 4, paragraph.length 3, ...
+本文: 5章 6段落 25文 約451字（推定 1ページ），図 1，表 1，引用 1件
+エラー 21件，警告 44件，参考 35件
 ```
 
 よく使うオプション:
@@ -175,6 +175,12 @@ jobs:
 
 ## ルール一覧
 
+#### abstract
+
+| ID | 重さ | 判定 | 内容 | 分類 |
+|---|---|---|---|---|
+| `abstract.one-idea` | warning | 推定 | アブストラクトは一文一義で書き，長い文は分ける | 概要 |
+| `abstract.verb-list` | info | 推定 | 「〜を研究し，実験し，明らかにする」と動作を並べるだけにしない | 概要 |
 
 #### bib
 
@@ -183,7 +189,9 @@ jobs:
 | `bib.arxiv-only` | info | 推定 | arXiv の版より，採録された新しく完全な版を引用する | 参考文献 |
 | `bib.author-format` | warning | 機械 | 著者名の書き方（イニシャル／フルネーム）をそろえる | 参考文献 |
 | `bib.duplicate` | warning | 機械 | 同じ文献を2回登録しない | 参考文献 |
+| `bib.minor-venue` | info | 推定 | 全国大会・研究会の予稿より，査読付きの国際会議や論文誌の版を参照する | 参考文献 |
 | `bib.missing-fields` | warning | 機械 | 文献に必要な項目（著者・題目・会議名/誌名・年・ページ）がある | 参考文献 |
+| `bib.newer-version` | info | 推定 | 同じ著者の似た内容の文献は，新しく，よりまとまった版を引用する | 参考文献 |
 | `bib.pages-format` | warning | 機械 | ページ範囲は 1--10 と書く（.bib では -- にする） | 参考文献,LaTeX |
 | `bib.proc-prefix` | warning | 機械 | 会議録の表記（Proc. of / Proceedings of / In Proc.）をそろえる | 参考文献 |
 | `bib.title-case` | warning | 推定 | 英語の論文題目は各単語の頭を大文字にする（スタイルが小文字化する場合は {} で保護） | 参考文献 |
@@ -195,6 +203,7 @@ jobs:
 | ID | 重さ | 判定 | 内容 | 分類 |
 |---|---|---|---|---|
 | `bibitem.consistency` | warning | 機械 | 手書きの文献リスト：年の書き方・pp./p.・著者の and・Proc. の表記をそろえる | 参考文献 |
+| `bibitem.venue-italic` | info | 推定 | 手書きの文献リストで，会議名・雑誌名を斜体にする | 参考文献 |
 
 #### charset
 
@@ -222,11 +231,14 @@ jobs:
 | ID | 重さ | 判定 | 内容 | 分類 |
 |---|---|---|---|---|
 | `content.abstract` | warning | 推定 | アブストラクト（内容梗概）に結果を含め，段落は少なくする | 概要,文章 |
+| `content.background-repeat` | warning | 推定 | 後ろの章で研究背景を書き直さない | 章構成 |
 | `content.experiment-settings` | info | 推定 | 実験の設定（参加者・条件・手順）は実験の章に書く | 章構成 |
 | `content.hypothesis-basis` | info | 推定 | 仮説には根拠（先行研究や予備実験）を添える | 章構成 |
+| `content.intro-contribution` | warning | 推定 | はじめにで研究課題・仮説・成果（貢献）を具体的に書く | 序論 |
 | `content.intro-first-paragraph` | warning | 推定 | はじめにの第1段落では問題や提案から入らず，社会背景・全体像から書く | 序論 |
 | `content.intro-length` | warning | 推定 | はじめにが短すぎない（何が未解明で，なぜ重要かまで書く） | 序論 |
 | `content.intro-motive` | warning | 推定 | 「実装が容易」のような都合による動機を書かない | 序論 |
+| `content.intro-problem-run` | info | 推定 | はじめにで課題の段落を続けて並べず，俯瞰的な課題から具体的な課題へまとめる | 序論 |
 | `content.own-vs-others` | info | 推定 | 自分たちの過去の研究は「筆者らは〜」と書き，他者の研究と区別する | 章構成,文章 |
 | `content.proposal-name` | warning | 推定 | 提案の名前（手法名・システム名）は，はじめにで定義する | 序論 |
 | `content.purpose-system` | warning | 推定 | 目的を「システムの構築」で終わらせない（何を明らかにするか） | 序論 |
@@ -248,14 +260,17 @@ jobs:
 
 | ID | 重さ | 判定 | 内容 | 分類 |
 |---|---|---|---|---|
+| `float.axis-label` | warning | 機械 | グラフ（pgfplots）の縦軸・横軸にタイトルと単位を入れる | 図表 |
 | `float.caption-length` | info | 推定 | キャプションだけで図表の内容がわかるようにする | 図表,体裁 |
 | `float.caption-position` | error | 機械 | 図のキャプションは図の下，表のキャプションは表の上に置く | 図表,図表 |
+| `float.color-only` | info | 推定 | グラフの系列を色だけで区別しない（白黒印刷でも読めるようにマーカーや線種を変える） | 体裁 |
 | `float.graphic-missing` | error | 機械 | \includegraphics のファイルが存在する | 図表 |
 | `float.label-order` | error | 機械 | \label は \caption の後に書く（前だと番号がずれる） | LaTeX |
 | `float.placement` | warning | 機械 | 図表の配置指定は [t]（ページ上部）にする | 図表,図表 |
 | `float.raster` | info | 機械 | グラフや図はできるだけベクタ画像（PDF/EPS/SVG）にする | 図表 |
 | `float.ref-after` | warning | 機械 | 図表は本文で最初に参照した後に置く | 図表,体裁 |
 | `float.ref-distance` | info | 推定 | 図表は参照箇所の近くに置く | 体裁 |
+| `float.scale-small` | info | 推定 | 図を小さく縮めすぎない（図中の文字が本文の最小の文字より小さくならないように） | 図表,体裁 |
 | `float.unreferenced` | error | 機械 | すべての図表を本文中で参照する | 文章 |
 | `float.width` | warning | 機械 | 図表の幅を本文の幅より大きくしない | 図表,図表 |
 
@@ -288,6 +303,7 @@ jobs:
 | `notation.keishiki-meishi` | info | 推定 | 形式名詞・補助動詞・副詞はひらがなで書く（事→こと，時→とき，様に→ように，等→など，更に→さらに） | 文章 |
 | `notation.number-unit-space` | info | 機械 | 英語の単位・語との間：数値と英単語は半角スペースで区切る（10 users） | 文章 |
 | `notation.product-name` | warning | 機械 | 製品名・固有名詞は正式な表記で書く（VIVE Pro Eye，GitHub など） | 文章 |
+| `notation.term-first-use` | warning | 推定 | 新しい用語は使う前に導入する（定義より前に使わない） | つながり |
 | `notation.yure` | warning | 機械 | 表記揺れ（PC/パソコン，行う/行なう，ユーザ/ユーザー など）をなくす | 文章 |
 
 #### paragraph
@@ -295,6 +311,7 @@ jobs:
 | ID | 重さ | 判定 | 内容 | 分類 |
 |---|---|---|---|---|
 | `paragraph.balance` | info | 推定 | 同じ節の中で段落の長さが大きくばらついていないか | 段落 |
+| `paragraph.duplicate` | info | 推定 | 近い段落で重複する内容はまとめる | 段落 |
 | `paragraph.few-sentences` | warning | 機械 | 段落は3〜4文以上にする | 段落 |
 | `paragraph.length` | info | 推定 | 段落の長さが極端に短い・長いものがないか | 段落 |
 | `paragraph.one-sentence` | error | 機械 | 1文だけの段落を作らない（3〜4文以上で主張・根拠・まとめ） | 段落 |
@@ -312,7 +329,7 @@ jobs:
 | ID | 重さ | 判定 | 内容 | 分類 |
 |---|---|---|---|---|
 | `punct.ascii-in-japanese` | warning | 機械 | 日本語の直後の半角「,」「.」は全角「，」「．」にする | 文章 |
-| `punct.ja-touten-kuten` | error | 機械 | 句読点は「，．」を使う（「、。」は使わない） | 文章 |
+| `punct.ja-touten-kuten` | error | 機械 | 句読点をそろえる（既定は「，．」．設定 style で「、。」にもできる） | 文章 |
 
 #### quotes
 
@@ -351,7 +368,9 @@ jobs:
 |---|---|---|---|---|
 | `structure.empty-heading` | warning | 機械 | 見出しの直後にすぐ子見出しを置かず，導入の段落を書く | 章構成 |
 | `structure.leaf-one-paragraph` | warning | 機械 | 節（subsection 以下）は複数の段落で書く | 段落 |
+| `structure.sibling-balance` | info | 推定 | 同じ階層の節・項の分量（章立ての粒度）をそろえる | 章構成 |
 | `structure.single-child` | error | 機械 | 子見出しがひとつだけの見出しを作らない | 章構成 |
+| `structure.stage-parallel` | info | 推定 | 段階ごとの章（第1段階・第2段階，実験1・実験2 など）は構成をそろえる | 章構成 |
 
 #### style
 
@@ -370,6 +389,7 @@ jobs:
 | `style.sentence-length` | warning | 機械 | 一文一義：長すぎる文を分ける | 概要,段落 |
 | `style.shikashi` | warning | 機械 | ひとつの段落で「しかし」を繰り返さない | 文章 |
 | `style.soshite-ippou` | warning | 機械 | 文頭の「そして」「一方で」を多用しない | つながり |
+| `style.subject-predicate` | warning | 推定 | 主語と述語を対応させる（「目的は〜することである」など） | 文章 |
 | `style.taigen-dome` | info | 推定 | 本文の段落で体言止めを使わない | 文章 |
 | `style.tense-abstract` | info | 推定 | アブストラクトの時制：目的は現在形，やったことと結果は過去形で統一する | 概要 |
 | `style.toiu` | info | 機械 | 「という」を多用しない | 文章 |
@@ -387,6 +407,7 @@ jobs:
 |---|---|---|---|---|
 | `table.hlines` | warning | 機械 | 表の罫線：上は二重線，見出しの下に一本，行の間は引かない，下に一本 | 図表 |
 | `table.vrules` | error | 機械 | 表の左右の端に縦線を引かない | 図表 |
+| `table.width` | info | 推定 | 表が本文の幅からはみ出さないようにする（列が多すぎないか） | 図表 |
 
 #### tex
 
@@ -405,6 +426,7 @@ jobs:
 | ID | 重さ | 判定 | 内容 | 分類 |
 |---|---|---|---|---|
 | `title.cover-subadvisor` | info | 推定 | 表紙に副指導教員が書かれている | 表題 |
+| `title.length` | info | 推定 | 表題はキーワードを過不足なく入れ，長すぎ・短すぎ（範囲が広すぎ）にしない | 表題 |
 | `title.linebreak` | info | 推定 | 表題の改行は単語の切れ目で入れる | 表題 |
 
 #### units
@@ -433,6 +455,7 @@ jobs:
 | `wording.hiragana` | error | 機械 | 出来る・の為・〜毎に・予め・全て・但し・又 はひらがなで書く | 文章 |
 | `wording.hitotsu` | info | 機械 | 「1つ」「2つ」は「ひとつ」「ふたつ」にする | 文章 |
 | `wording.inuki` | warning | 機械 | い抜き言葉（〜してる・〜てる）を使わない | 文章 |
+| `wording.juugen` | warning | 機械 | 重言（アプリケーションへの応用，まず最初に，違和感を感じる など）を避ける | 体裁 |
 | `wording.kanou-sei` | warning | 機械 | アブストラクトでは「〜の可能性」ではなく「〜が示唆されている」と書く | 概要 |
 | `wording.kansuji` | warning | 推定 | 数はアラビア数字で書く（一石二鳥のような慣用句は漢数字） | 文章 |
 | `wording.katakana-english` | info | 推定 | 安易なカタカナ英語を避ける（スピードアップ→高速化，シンプル→簡潔 など） | 体裁 |
@@ -441,6 +464,7 @@ jobs:
 | `wording.ranuki` | error | 機械 | ら抜き言葉（見れる・来れる・食べれる など）を使わない | 文章 |
 | `wording.redundant` | warning | 機械 | 「することができる」→「できる」，「〜を行う」の冗長表現を避ける | 文章 |
 | `wording.virtual` | warning | 機械 | virtual の訳は「仮想」ではなく「バーチャル」にする | 文章 |
+| `wording.wo-okonau` | info | 機械 | 「〜を行う」「〜の確認を行った」は「〜する」「〜した」で十分なことが多い | 体裁 |
 
 重さは `error`（直すべきもの）・`warning`（たいてい直したほうがよいもの）・`info`（目安）の3段階です。判定の「推定」は文の形や語から推し量っているので，外れることがあります。
 

@@ -1,0 +1,70 @@
+\documentclass{jsarticle}
+\usepackage{pgfplots}
+\title{視線誘導}
+\begin{document}
+\maketitle
+\begin{abstract}
+本研究では，周辺視野にある対象へ視線を誘導する手法を研究し，実験し，評価し，その効果を明らかにする．結果として探索時間が短くなり，利用者の負担も小さく，煩わしさも少なく，満足度も高く，全体として良好な結果が得られたことが示唆された．
+\end{abstract}
+\section{はじめに}
+近年，バーチャル環境を体験する機会が増えている．多くの利用者が日常的に体験している．その中で注意の誘導が重要になっている．これは多くの場面で役立つ．
+従来手法には課題がある．視覚の手がかりは目立ちすぎる．音の手がかりは位置が曖昧である．これらは利用者を疲れさせる．
+もう一つの問題は計測にある．計測の手間が大きい．準備に時間がかかる．再現も難しい．
+さらに限界として費用がある．機器が高価である．導入が難しい．普及の妨げになる．
+本研究の目的は，周辺視野への誘導手法を提案した．本研究ではまず最初に予備実験を行う．その後で操作の確認を行った．
+\section{関連研究}
+\subsection{視覚による誘導}
+視覚による誘導はよく研究されている．ここでは周辺誘導を中心に述べる．周辺誘導は視野の端に刺激を出す手法である．多くの研究がある．周辺誘導の効果は大きい．
+\subsection{研究背景}
+背景を改めて述べる．利用者が増えている．課題も多い．まとめておく．
+\section{提案手法}
+提案する手法を「周辺誘導」と呼ぶ．各条件ごとに刺激を変える．
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.2\linewidth]{a.pdf}
+\caption{提案手法の構成と各部の役割を示す図}
+\label{fig:a}
+\end{figure}
+図~\ref{fig:a}に示す．
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xlabel={時間}]
+\addplot[color=red] coordinates {(0,0) (1,1)};
+\addplot[color=blue] coordinates {(0,1) (1,0)};
+\end{axis}
+\end{tikzpicture}
+\caption{条件ごとの探索時間の推移を示すグラフ}
+\label{fig:b}
+\end{figure}
+図~\ref{fig:b}に示す．
+\begin{table}[t]
+\caption{各参加者の条件ごとの結果の一覧}
+\label{tab:a}
+\begin{tabular}{cccccccccc}
+\hline\hline
+a & b & c & d & e & f & g & h & i & j \\ \hline
+1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 0 \\ \hline
+\end{tabular}
+\end{table}
+表~\ref{tab:a}に示す．
+\section{実験1}
+\subsection{目的}
+目的を述べる．二文目である．三文目である．
+\subsection{方法}
+方法を述べる．二文目である．三文目である．
+\subsection{結果}
+結果を述べる．二文目である．三文目である．
+\section{実験2}
+\subsection{目的}
+目的を述べる．二文目である．三文目である．
+\subsection{結果}
+結果を述べる．二文目である．三文目である．
+\section{おわりに}
+本研究では誘導を調べた．二文目である．三文目である．
+\begin{thebibliography}{9}
+\bibitem{a} T. Tanaka, \textit{Proc. of A}, pp. 1--2, 2020.
+\bibitem{b} S. Yamamoto, \textit{Proc. of B}, pp. 1--2, 2021.
+\bibitem{c} H. Suzuki, Proc. of C, pp. 1--2, 2022.
+\end{thebibliography}
+\end{document}
