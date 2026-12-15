@@ -479,6 +479,10 @@ go run ./cmd/thesis-lint examples/good/main.tex  # エラーが出ない見本
 
 ルールは `internal/lint/rules_*.go` に `register(&Rule{...})` で並んでいます。語のリストやしきい値は `internal/lint/default_config.json` にあります。
 
+### リリース
+
+GitHub の Actions タブで `release` ワークフローを選び，「Run workflow」から上げるバージョンの種類（patch / minor / major）を選んで実行します。main ブランチからだけ実行できます。次のバージョン番号は [svu](https://github.com/caarlos0/svu) が決めてタグを打ち，[GoReleaser](https://goreleaser.com/) が各 OS 向けのバイナリを作ってリリースに付けます。`v*` のタグを push しても同じように動きます。
+
 ## ライセンス
 
 MIT

@@ -1,32 +1,55 @@
 name: release
+
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      bump_type:
+        description: 上げるバージョンの種類
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
 permissions:
   contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
+    # 手動リリースは main からのみ実行できる
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - name: ビルド
+
+      - name: 次のバージョンを決めてタグを打つ
+        id: tag
+        if: github.event_name == 'workflow_dispatch'
         run: |
-          mkdir -p dist
-          for t in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64; do
-            os=${t%/*}; arch=${t#*/}; ext=""; [ "$os" = windows ] && ext=.exe
-            CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath \
-              -ldflags "-s -w -X main.version=${GITHUB_REF_NAME}" \
-              -o "dist/thesis-lint_${os}_${arch}${ext}" ./cmd/thesis-lint
-          done
-      - name: リリースに添付
+          go install github.com/caarlos0/svu/v3@latest
+          next=$(svu "${{ inputs.bump_type }}")
+          echo "次のバージョン: $next"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag "$next"
+          git push origin "$next"
+          echo "tag=$next" >> "$GITHUB_OUTPUT"
+
+      - uses: goreleaser/goreleaser-action@v6
+        with:
+          distribution: goreleaser
+          version: "~> v2"
+          args: release --clean
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
-          else
-            gh release create "$GITHUB_REF_NAME" dist/* --generate-notes
-          fi
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GORELEASER_CURRENT_TAG: ${{ steps.tag.outputs.tag || github.ref_name }}
