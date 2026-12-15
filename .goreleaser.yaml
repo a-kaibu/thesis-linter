@@ -11,9 +11,6 @@ builds:
       - -s -w -X main.version={{.Tag}}
     goos: [linux, darwin, windows]
     goarch: [amd64, arm64]
-    ignore:
-      - goos: windows
-        goarch: arm64
 
 archives:
   - formats: [binary]
