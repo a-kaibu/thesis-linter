@@ -1,0 +1,4 @@
+/dist/
+/thesis-lint
+/thesis-lint.exe
+*.review.md

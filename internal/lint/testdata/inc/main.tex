@@ -1,0 +1,13 @@
+\documentclass{jsarticle}
+\begin{document}
+\section{はじめに}
+\input{chapters/intro}
+% thesislint-disable-next-line punct.ja-touten-kuten
+この行は、抑制されている．この段落は抑制の確認のためのものである．三文目の文もここにある．
+この行は、抑制されていない．% thesislint-disable-line wording
+\section{おわりに}
+本文は以上である．まとめの段落も十分に長く書いておく．さらにもう一文を足しておく．
+\begin{verbatim}
+ここは、無視される。
+\end{verbatim}
+\end{document}
