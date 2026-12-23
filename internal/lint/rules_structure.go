@@ -1,6 +1,7 @@
 package lint
 
 import (
+	"strconv"
 	"strings"
 )
 
@@ -116,15 +117,69 @@ func init() {
 		}})
 
 	register(&Rule{ID: "paragraph.topic-sentence", Severity: Info, Kind: kHeur, Source: src13("6"),
-		Desc: "段落の1文目は主張（トピックセンテンス）にする：図の説明や接続詞だけで始めない",
+		Desc: "段落の1文目は主張（トピックセンテンス）にする：付け足しの接続詞だけで始めない",
 		Check: func(c *Ctx) {
 			for _, u := range c.D.Paragraphs("main") {
 				if c.D.IsExempt(u) || len(u.Sentences()) < 3 {
 					continue
 				}
-				first := u.Sent(0)
-				if re(`^\s*(図|表)\s*1\s*(に|は|が|を)|^\s*(また|さらに|そして|加えて)[，、,]`).MatchString(first) {
-					c.AddU(u, 0, "段落が図表の説明か付け足しの接続詞で始まっている", "段落の主張を1文目に置く")
+				if re(`^\s*(また|さらに|そして|加えて)[，、,]`).MatchString(u.Sent(0)) {
+					c.AddU(u, 0, "段落が付け足しの接続詞で始まっている", "段落の主張を1文目に置く")
+				}
+			}
+		}})
+
+	register(&Rule{ID: "paragraph.figure-opening", Severity: Warning, Kind: kHeur, Source: srcPara,
+		Desc: "段落を図表の紹介（「結果を表1に示す」など）で始めない",
+		Check: func(c *Ctx) {
+			lead := re(`^\s*(図|表)\s*[0-9A-Z][0-9.\-]*\s*(に|は|が|を|で)`)
+			// 「〜を表1に示す．」のように，紹介だけで終わる文
+			only := re(`を[，、,]?\s*(図|表)\s*[0-9A-Z][0-9.\-]*\s*(に|で)[^，、,]{0,12}(示す|示した|まとめる|まとめた|掲げる|掲載する)[．。.]?\s*$`)
+			for _, u := range c.D.Paragraphs("main") {
+				if c.D.IsExempt(u) || len(u.Sentences()) < 2 {
+					continue
+				}
+				if s := u.Sent(0); lead.MatchString(s) || only.MatchString(s) {
+					c.AddU(u, 0, "段落が図表の紹介で始まっている", "図表から何がいえるかを1文目に書き，図表の紹介は2文目以降に回す")
+				}
+			}
+		}})
+
+	register(&Rule{ID: "paragraph.split-enumeration", Severity: Warning, Kind: kHeur, Source: srcPara,
+		Desc: "列挙（第1に・第2に…）を，まとめる項目と分ける項目が混ざった形で段落をまたがせない",
+		Check: func(c *Ctx) {
+			for _, h := range c.D.nonExemptHeadings() {
+				var prev []ordinal
+				for _, u := range h.Units {
+					if u.Kind != "paragraph" {
+						continue
+					}
+					cur := ordinals(u)
+					// 前の段落に項目が2つ以上あり，その続きの番号がこの段落にある。
+					// または，前の段落の1つの項目に続けて，この段落に2つ以上の項目がある。
+					if len(prev) > 0 && len(cur) > 0 && len(prev)+len(cur) >= 3 &&
+						cur[0].form == prev[len(prev)-1].form && cur[0].n == prev[len(prev)-1].n+1 &&
+						// 同じ数ずつに分け，段落の頭にまとめの文を置いたものは，意図した組分けとみなす。
+						(len(prev) != len(cur) || cur[0].idx == u.Sentences()[0][0]) {
+						c.AddU(u, cur[0].idx, "列挙の途中で段落が変わっている（前の段落に"+itoa(len(prev))+"項目，この段落に"+itoa(len(cur))+"項目）",
+							"1項目を1段落にするか，全項目を1段落にまとめる")
+					}
+					prev = cur
+				}
+			}
+		}})
+
+	register(&Rule{ID: "paragraph.short-topic", Severity: Warning, Kind: kHeur, Source: srcPara,
+		Desc: "段落の1文目が短すぎて主張になっていないものがないか",
+		Check: func(c *Ctx) {
+			lo := c.Int("min_chars", 14)
+			for _, u := range c.D.Paragraphs("main") {
+				if c.D.IsExempt(u) || len(u.Sentences()) < 3 {
+					continue
+				}
+				s := strings.TrimRight(strings.TrimSpace(u.Sent(0)), "．。.")
+				if n := countNonSpace(s); n < lo {
+					c.AddU(u, 0, "段落の1文目が短い（"+itoa(n)+"字）", "この段落でいいたいことを1文目で言い切る")
 				}
 			}
 		}})
@@ -672,4 +727,34 @@ func nextRune(t []rune, i int) rune {
 		}
 	}
 	return 0
+}
+
+// ordinal は文頭にある列挙の番号（「第2に」「2つ目は」など）。
+type ordinal struct {
+	n, idx int
+	form   string
+}
+
+var ordinalRe = re(`^\s*(?:(第)\s*([0-9]+|[一二三四五六七八九])|([0-9]+|[一二三四五六七八九])(つ目|点目|番目))\s*(\S)`)
+
+// ordinals は段落の中で，文頭に列挙の番号を持つ文を順に返す。
+// 「第3章」「第2世代」のように番号が名前の一部になる語は数えない。
+func ordinals(u *Unit) []ordinal {
+	var out []ordinal
+	for i, r := range u.Sentences() {
+		m := ordinalRe.FindStringSubmatch(u.Sent(i))
+		if m == nil || strings.ContainsAny(m[5], "章節項部図表式版巻号条期世次回") {
+			continue
+		}
+		num, form := m[2], "第"
+		if m[1] == "" {
+			num, form = m[3], m[4]
+		}
+		n, err := strconv.Atoi(num)
+		if err != nil {
+			n = strings.Index("一二三四五六七八九", num)/len("一") + 1
+		}
+		out = append(out, ordinal{n: n, idx: r[0], form: form})
+	}
+	return out
 }

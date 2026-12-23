@@ -313,9 +313,12 @@ jobs:
 | `paragraph.balance` | info | 推定 | 同じ節の中で段落の長さが大きくばらついていないか | 段落 |
 | `paragraph.duplicate` | info | 推定 | 近い段落で重複する内容はまとめる | 段落 |
 | `paragraph.few-sentences` | warning | 機械 | 段落は3〜4文以上にする | 段落 |
+| `paragraph.figure-opening` | warning | 推定 | 段落を図表の紹介（「結果を表1に示す」など）で始めない | 段落 |
 | `paragraph.length` | info | 推定 | 段落の長さが極端に短い・長いものがないか | 段落 |
 | `paragraph.one-sentence` | error | 機械 | 1文だけの段落を作らない（3〜4文以上で主張・根拠・まとめ） | 段落 |
-| `paragraph.topic-sentence` | info | 推定 | 段落の1文目は主張（トピックセンテンス）にする：図の説明や接続詞だけで始めない | つながり |
+| `paragraph.short-topic` | warning | 推定 | 段落の1文目が短すぎて主張になっていないものがないか | 段落 |
+| `paragraph.split-enumeration` | warning | 推定 | 列挙（第1に・第2に…）を，まとめる項目と分ける項目が混ざった形で段落をまたがせない | 段落 |
+| `paragraph.topic-sentence` | info | 推定 | 段落の1文目は主張（トピックセンテンス）にする：付け足しの接続詞だけで始めない | つながり |
 
 #### paren
 

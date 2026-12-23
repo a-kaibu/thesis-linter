@@ -131,6 +131,41 @@ func TestSnippets(t *testing.T) {
 	}
 }
 
+func TestParagraphRules(t *testing.T) {
+	tail := "根拠となる文をここに書く．まとめとなる文もここに書く．"
+	cases := []struct {
+		body, rule string
+		want       bool
+	}{
+		{"実験の結果を表~\\ref{t}に示す．" + tail, "paragraph.figure-opening", true},
+		{"方式の違いを図~\\ref{t}に模式的に示す．" + tail, "paragraph.figure-opening", true},
+		{"図~\\ref{t}に，特徴の例を示す．" + tail, "paragraph.figure-opening", true},
+		{"両者の違いは，表~\\ref{t}に示すように4点に分けられる．" + tail, "paragraph.figure-opening", false},
+		{"提案手法は誤差を減らした．結果を表~\\ref{t}に示す．差は明らかである．", "paragraph.figure-opening", false},
+		{"第1に，膜が生じる．第2に，面が動かない．\n\n第3に，内側が埋まる．" + tail, "paragraph.split-enumeration", true},
+		{"第1の方針は空間である．" + tail + "\n\n第2の方針は厚みである．第3の方針は動きである．", "paragraph.split-enumeration", true},
+		{"1つ目は膜である．2つ目は追従である．\n\n3つ目は埋まりである．" + tail, "paragraph.split-enumeration", true},
+		{"第1の方針は空間である．" + tail + "\n\n第2の方針は厚みである．" + tail, "paragraph.split-enumeration", false},
+		{"第1に，膜が生じる．第2に，面が動かない．第3に，内側が埋まる．\n\nこれらを防ぐ．" + tail, "paragraph.split-enumeration", false},
+		{"推定は2段階である．第1段階で特徴を得る．第2段階で値を得る．\n\n復元も2段階である．第3段階で面を得る．第4段階で色を付ける．", "paragraph.split-enumeration", false},
+		{"第2章では研究を述べる．第3章では手法を述べる．\n\n第4章では実験を述べる．" + tail, "paragraph.split-enumeration", false},
+		{"本研究には限界がある．" + tail, "paragraph.short-topic", true},
+		{"本研究の限界は，評価に用いたアバタの数が少ないことである．" + tail, "paragraph.short-topic", false},
+		{"また，別の手法もある．" + tail, "paragraph.topic-sentence", true},
+	}
+	for _, c := range cases {
+		src := "\\documentclass{jsarticle}\n\\begin{document}\n\\section{手法}\n" + c.body + "\n\\end{document}\n"
+		d, err := LoadDocString(src, DefaultConfig())
+		if err != nil {
+			t.Fatal(err)
+		}
+		fs := Run(d, d.Cfg, RunOptions{Only: []string{c.rule}})
+		if (len(fs) > 0) != c.want {
+			t.Errorf("%q: %s の結果 %v（期待 %v） %v", c.body, c.rule, len(fs) > 0, c.want, fs)
+		}
+	}
+}
+
 func TestExtraRules(t *testing.T) {
 	cases := map[string][]string{
 		"testdata/extra1/main.tex": {

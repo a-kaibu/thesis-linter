@@ -21,6 +21,7 @@
     "style.soshite-ippou": {"max_per_chapter": 2},
     "paragraph.length": {"min_chars": 150, "max_chars": 600},
     "paragraph.balance": {"ratio": 4},
+    "paragraph.short-topic": {"min_chars": 14},
     "float.placement": {"allowed": ["t", "tp", "p", "tb", "b", "bt", "pt"]},
     "float.width": {"max_cm": 16},
     "content.intro-length": {"min_paragraphs": 6, "min_chars": 2500},
